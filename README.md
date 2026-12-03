@@ -37,3 +37,33 @@
 ![性能测试 1](https://github.com/user-attachments/assets/4c06e262-8aeb-47e3-8756-e8d46e56aef3)
 
 ![性能测试 2](https://github.com/user-attachments/assets/3ccb112c-4501-42a5-a6a1-f87dcc9043b8)
+
+## 构建与运行
+
+需要 Linux 或 WSL，以及 gcc/g++、GNU make、Google Benchmark、libunwind。
+
+```bash
+# Ubuntu 示例
+sudo apt install libbenchmark-dev libunwind-dev
+
+make test1
+make test2
+make test3
+./test/test1
+./test/test2
+./test/test3
+
+
+**目录结构**（帮人找到从哪读起）：
+
+```markdown
+## 目录结构
+
+```text
+core/    分配器核心：ccmalloc、per-CPU cache、buddy、对象池等
+config/  配置参数与预生成的查找表
+port/    平台抽象层：原子操作、mmap、锁等
+test/    测试与基准程序
+
+
+
