@@ -52,11 +52,10 @@ make test3
 ./test/test1
 ./test/test2
 ./test/test3
+```
 
+**目录结构**
 
-**目录结构**（帮人找到从哪读起）：
-
-```markdown
 ## 目录结构
 
 ```text
@@ -64,6 +63,8 @@ core/    分配器核心：ccmalloc、per-CPU cache、buddy、对象池等
 config/  配置参数与预生成的查找表
 port/    平台抽象层：原子操作、mmap、锁等
 test/    测试与基准程序
+```
+
 
 
 
