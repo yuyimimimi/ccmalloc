@@ -54,7 +54,7 @@ struct ccmalloc
     struct ccmalloc_config *config;
     memory_mmap_fn   mmap_fn;
     memory_unmmap_fn unmap_fn;     
-    size_t page_barks;
+    size_t page_blocks;
     size_t each_page_field_size;            //每一种映射对象所拥有的地址空间大小    
     void* big_page_memory_map_start_address;  //大页分配起始地址
     int Pre_allocation_times;
@@ -122,7 +122,7 @@ static int __ccmalloc_page_manager_init(struct ccmalloc* this,struct static_page
 
     void* alloc_address = this->page_memory_map_start_address;
 
-    for(int i =0;i< this->page_barks ; i++)
+    for(int i =0;i< this->page_blocks ; i++)
     {
         static_page_manager_init(
                                     alloc_address,
@@ -244,7 +244,7 @@ static struct ccmalloc *ccmalloc_init(struct ccmalloc_config *config)
 
     //开始初始化初始的页管理器
     ccmalloc->each_page_field_size = config->each_page_field_size;    
-    ccmalloc->page_barks = mmap_page_array_get_array_length();
+    ccmalloc->page_blocks = mmap_page_array_get_array_length();
     struct static_page_manager* page_managers = __ccmalloc_get_page_managers(ccmalloc); 
     int flag = __ccmalloc_page_manager_init(ccmalloc,page_managers);
     if(flag < 0){
@@ -326,7 +326,7 @@ static inline void* __ccmalloc_get_mmap_memory_block_head(struct thread_alloc_st
 {
     void* start_address = this->ccmalloc_small_page_mmap_start_address;
     
-    size_t number = ((size_t)address - (size_t)start_address) / _each_page_field_size_; //获取当前内存属于第几个bark
+    size_t number = ((size_t)address - (size_t)start_address) / _each_page_field_size_; //获取当前内存属于第几个block
     struct static_page_manager* page_manager = __ccmalloc_get_page_managers_address((struct ccmalloc *)page_map_start_address, number);
 
     size_t offset = ((size_t)address - (size_t)page_manager->start_address) % page_manager->alloc_size;
