@@ -1,6 +1,5 @@
 # ccmalloc
 
-> 一个完全手写的用户态内存分配器：从一个 `mmap` 到一次 `malloc`，整条链路都可以读。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![C/C++11](https://img.shields.io/badge/C%2FC%2B%2B-11-informational.svg)]()
