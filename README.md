@@ -21,3 +21,7 @@
 ##以下是性能测试效果。
 它性能相较于ptmalloc2（来自glibc2.4）是有领先优势的。当然测试可能不严谨，请见谅，我只是粗略地进行了测试。
 
+<img width="302" height="229" alt="image" src="https://github.com/user-attachments/assets/4c06e262-8aeb-47e3-8756-e8d46e56aef3" />
+
+
+<img width="369" height="276" alt="image" src="https://github.com/user-attachments/assets/3ccb112c-4501-42a5-a6a1-f87dcc9043b8" />
