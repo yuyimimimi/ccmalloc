@@ -12,6 +12,8 @@
 
 它完全是现代高性能分配器的架构，并且使用了大量现代化的优化与设计方案，性能已经极度接近当前架构下的理论性能上限，您可以基于它学习并发方法、性能优化方法。
 
+本项目采用MIT许可协议，您可以自由修改分发。
+
 ## 论文
 
 我也将我的论文放在了当前项目的目录下。如果您也希望实现类似的项目，想知道相关论文如何编写、具体架构如何设计，您可以参考该论文。
@@ -65,5 +67,11 @@ test/    测试与基准程序
 ```
 
 
+## English
 
+A hand-written, modern user-space memory allocator built as my undergraduate graduation project. It has minimal dependencies and is highly portable (Linux/WSL, and even embedded platforms), and it shows the full path from `mmap` to `malloc`. It uses a per-CPU architecture tuned close to the theoretical performance limit of the target hardware, making it a good reference for learning allocator internals and high-performance optimization.
+
+The thesis (in Chinese) is included in this repository.
+
+Licensed under MIT.
 
