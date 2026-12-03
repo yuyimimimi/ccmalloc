@@ -987,44 +987,44 @@ static void __buddy_system_page_print(struct buddy_system * this);
  * @brief 拓展伙伴系统内存区域
  * 
  * @param this 
- * @param expend_size 
+ * @param expand_size 
  * @return int 
  */
-int buddy_system_expend(struct buddy_system * this,size_t expend_size)
+int buddy_system_expand(struct buddy_system * this,size_t expand_size)
 {    
-    expend_size = BUDDY_ALIGN_UP(expend_size,(0x01ULL << CONFIG_PAGE_SHIFT ));  //先对齐需要增加的大小
+    expand_size = BUDDY_ALIGN_UP(expand_size,(0x01ULL << CONFIG_PAGE_SHIFT ));  //先对齐需要增加的大小
 
-    if(expend_size + buddy_system_get_alloc_memory_max_address(this) > buddy_system_get_alloc_end_address(this)){  //检查是否超过伙伴系统的管理范围
+    if(expand_size + buddy_system_get_alloc_memory_max_address(this) > buddy_system_get_alloc_end_address(this)){  //检查是否超过伙伴系统的管理范围
         return -1;
     }
     
-    pr_info("buddy_system_expend:\n expend size:%ld kb\n",expend_size/1024);
+    pr_info("buddy_system_expand:\n expand size:%ld kb\n",expand_size/1024);
 
     buddy_system_lock_expand_lock(this);
 
-    size_t expend_start_address = buddy_system_get_alloc_memory_max_address(this);  //记录本次扩展的起始地址,是一个逻辑上的虚拟地址
-    size_t page_number = expend_size / (0x01 << CONFIG_PAGE_SHIFT );                //计算需要增加的页表数量
+    size_t expand_start_address = buddy_system_get_alloc_memory_max_address(this);  //记录本次扩展的起始地址,是一个逻辑上的虚拟地址
+    size_t page_number = expand_size / (0x01 << CONFIG_PAGE_SHIFT );                //计算需要增加的页表数量
 
-    struct page *init_page_start = buddy_system_get_page_by_address(this,(void*)expend_start_address);
+    struct page *init_page_start = buddy_system_get_page_by_address(this,(void*)expand_start_address);
     
     void* new_page_address = init_page_start + sizeof(struct page)*page_number; //计算新增页表的结束地址
     
     memory_auto_mmap_extern(buddy_system_get_struct_page_mmap(this),(void*)new_page_address); //预先拓展struct page所在区域以容纳新增的页表
 
-    memory_auto_mmap_extern(buddy_system_get_alloc_mmap(this),(void*)(expend_start_address + expend_size - buddy_system_get_address_offset(this))); //预先拓展分配区域以容纳新增的内存
+    memory_auto_mmap_extern(buddy_system_get_alloc_mmap(this),(void*)(expand_start_address + expand_size - buddy_system_get_address_offset(this))); //预先拓展分配区域以容纳新增的内存
 
     for(size_t i = 0 ; i < page_number ; i++ ){  //初始化新增的页表
         page_init(&init_page_start[i]);                                    //清空所有信息
         page_add_flags(&init_page_start[i], (PG_BUDDY|PG_LOCKED));         //统一设置伙伴系统flag 和锁 flag 
-        page_set_page_address(&init_page_start[i],(void*)(expend_start_address + (0x01 << CONFIG_PAGE_SHIFT)*i));
+        page_set_page_address(&init_page_start[i],(void*)(expand_start_address + (0x01 << CONFIG_PAGE_SHIFT)*i));
         page_set_buddy_system(&init_page_start[i],this);
         page_set_buddy_alloc_page(&init_page_start[i],NULL);
         page_set_offset(&init_page_start[i],buddy_system_get_address_offset(this));
     }
 
-    buddy_system_set_alloc_memory_max_address(this,expend_start_address + expend_size); //更新完成初始化的最大地址
+    buddy_system_set_alloc_memory_max_address(this,expand_start_address + expand_size); //更新完成初始化的最大地址
 
-    __buddy_system_add_memory(this,expend_start_address,expend_size); //将新增的内存添加到伙伴系统中
+    __buddy_system_add_memory(this,expand_start_address,expand_size); //将新增的内存添加到伙伴系统中
     
     buddy_system_unlock_expand_lock(this);
 
@@ -1062,8 +1062,8 @@ static struct page* buddy_system_alloc_by_count(struct buddy_system * this,size_
     struct page* page = __buddy_system_alloc_by_offset(this,offset); 
     if(page == NULL)
     {   
-        buddy_system_expend(this,alloc_count * (0x01 << CONFIG_PAGE_SHIFT) * CONFIG_EXTERN_MAGNIFICATON); //如果没有找到则尝试扩展伙伴系统
-        pr_info("buddy system expend success\n");
+        buddy_system_expand(this,alloc_count * (0x01 << CONFIG_PAGE_SHIFT) * CONFIG_EXTERN_MAGNIFICATON); //如果没有找到则尝试扩展伙伴系统
+        pr_info("buddy system expand success\n");
         
         page = __buddy_system_alloc_by_offset(this,offset); //扩展后再次尝试分配
 

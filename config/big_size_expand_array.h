@@ -1,5 +1,5 @@
-#ifndef BIG_SIZE_EXPEND_ARRAY_SWITCH_H
-#define BIG_SIZE_EXPEND_ARRAY_SWITCH_H
+#ifndef BIG_SIZE_EXPAND_ARRAY_SWITCH_H
+#define BIG_SIZE_EXPAND_ARRAY_SWITCH_H
 
 #include <stddef.h>
 
@@ -25,7 +25,7 @@
 
 
 // 原始数组定义
-static size_t big_size_expend_array_array[] = {
+static size_t big_size_expand_array_array[] = {
     (1024*8 ), (1024*8), (1024*12), (1024*12), (1024*12), (1024*12), (1024*16), (1024*16),
     (1024*16),  (1024*20), (1024*20), (1024*24), (1024*24), (1024*28), (1024*28), (1024*32),
     (1024*32), (1024*32), (1024*40), (1024*40), (1024*(48+4)), (1024*(48+4)), (1024*(56+4)), (1024*(56+4)),
@@ -40,4 +40,4 @@ static size_t big_size_expend_array_array[] = {
     (1024*(512+4)), (1024*(512+4))
 };
 
-#endif // BIG_SIZE_EXPEND_ARRAY_SWITCH_H
+#endif // BIG_SIZE_EXPAND_ARRAY_SWITCH_H

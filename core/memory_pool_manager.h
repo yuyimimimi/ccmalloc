@@ -58,10 +58,10 @@ static inline struct memory_pool* __get_useful_memory_pool(struct memory_pool_ma
     
     if(head_node->empty_list == NULL)
     {
-        spin_lock(&head_node->recyle_list_lock);
-        head_node->empty_list = head_node->recyle_list;
-        head_node->recyle_list = NULL;
-        spin_unlock(&head_node->recyle_list_lock);
+        spin_lock(&head_node->recycle_list_lock);
+        head_node->empty_list = head_node->recycle_list;
+        head_node->recycle_list = NULL;
+        spin_unlock(&head_node->recycle_list_lock);
     }
     
     return head_node;
@@ -105,7 +105,7 @@ static int memory_pool_manager_init(
 
 
 // static struct memory_pool_manager* memory_pool_manager_create (
-//                     size_t block_size, uint16_t  block_expend_number,
+//                     size_t block_size, uint16_t  block_expand_number,
 //                     memory_allocator_t    data_alloc_fn, memory_deallocator_t   data_free_fn,
 //                     memory_allocator_t    this_alloc_fn, memory_deallocator_t   this_free_fn
 // )
@@ -115,7 +115,7 @@ static int memory_pool_manager_init(
 //         return NULL;
 //     }
 //     new->this_free_fn = this_free_fn;
-//     memory_pool_manager_init(new,block_size,block_expend_number,data_alloc_fn,data_free_fn);
+//     memory_pool_manager_init(new,block_size,block_expand_number,data_alloc_fn,data_free_fn);
 //     return new;
 // }
 
@@ -195,7 +195,7 @@ static inline void* memory_pool_manager_direct_alloc(struct memory_pool_manager*
 }
 
 
-static int memory_pool_manager_try_release_cashe(struct memory_pool_manager* pool, int release_times, int retry_times)
+static int memory_pool_manager_try_release_cache(struct memory_pool_manager* pool, int release_times, int retry_times)
 {
     int release_count = 0;
     int retry_count = 0;
@@ -225,7 +225,7 @@ static int memory_pool_manager_try_release_cashe(struct memory_pool_manager* poo
     }
 }
 
-static void memory_pool_mannager_clean(struct memory_pool_manager* pool, int flag) //只用于初始化阶段回退
+static void memory_pool_manager_clean(struct memory_pool_manager* pool, int flag) //只用于初始化阶段回退
 {
     struct memory_pool* mempool;
     while (pool->useful_blocks)
@@ -236,14 +236,14 @@ static void memory_pool_mannager_clean(struct memory_pool_manager* pool, int fla
     }
 }
 
-// static void memory_pool_mannager_destory(struct memory_pool_manager* pool, int flag) 
+// static void memory_pool_manager_destory(struct memory_pool_manager* pool, int flag) 
 // {
-//     memory_pool_mannager_clean(pool,flag);
+//     memory_pool_manager_clean(pool,flag);
 //     pool->this_free_fn(pool);
 // }
 
 
-static inline void memory_pool_mannager_free(struct memory_pool* mempool ,void* addr)
+static inline void memory_pool_manager_free(struct memory_pool* mempool ,void* addr)
 {
     memory_pool_free(mempool,addr);
     

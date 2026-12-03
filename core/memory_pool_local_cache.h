@@ -33,10 +33,10 @@ static inline int memory_pool_cache_needs_new_pool(struct memory_pool_local_cach
         return 1; // 需要新内存池
     }
 
-    spin_lock(&this->target->recyle_list_lock);
+    spin_lock(&this->target->recycle_list_lock);
     this->next = this->target->empty_list;
     this->target->empty_list = NULL;
-    spin_unlock(&this->target->recyle_list_lock);
+    spin_unlock(&this->target->recycle_list_lock);
     return (this->next == NULL) ? 1 : 0;
 }
 

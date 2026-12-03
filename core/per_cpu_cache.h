@@ -14,7 +14,7 @@ struct per_cpu_cache
 struct memory_pool_manager_with_per_cpu_cache 
 {
     int cpu_number;
-    struct memory_pool_manager memory_pool_mannager;
+    struct memory_pool_manager memory_pool_manager;
 }__attribute__((aligned(64)));
 
 
@@ -28,20 +28,20 @@ static int per_cpu_cache_init(
 {
     new->cpu_number = cpu_core_number;
          
-    memory_pool_manager_init(&new->memory_pool_mannager,block_size,mmap_page_size,mmap_struct,static_page_manager_alloc,static_page_manager_free);
+    memory_pool_manager_init(&new->memory_pool_manager,block_size,mmap_page_size,mmap_struct,static_page_manager_alloc,static_page_manager_free);
 
     struct per_cpu_cache* per_cpu_cache =(struct per_cpu_cache* )((char*)new + sizeof(struct memory_pool_manager_with_per_cpu_cache));
 
     for(int i = 0;i<cpu_core_number;i++) //填充缓冲区
     {
         spin_lock_init(&per_cpu_cache[i].buffer_lock);
-        per_cpu_cache[i].memory_pool = memory_pool_manager_get_orphan_pool(&new->memory_pool_mannager);
+        per_cpu_cache[i].memory_pool = memory_pool_manager_get_orphan_pool(&new->memory_pool_manager);
         if(per_cpu_cache[i].memory_pool == NULL)
         {
             for(int j = 0;j<i;j++){
                 memory_pool_destroy(per_cpu_cache[j].memory_pool,0);
             }
-            memory_pool_mannager_clean(&new->memory_pool_mannager,0);
+            memory_pool_manager_clean(&new->memory_pool_manager,0);
             return -1;
         }
     }
@@ -66,7 +66,7 @@ static inline void* per_cpu_cache_alloc(struct memory_pool_manager_with_per_cpu_
     void* data = memory_pool_alloc(memory_pool);
     if (memory_pool_is_full(memory_pool))                  //满了直接丢弃
     {
-        per_cpu_cache[cpu_number].memory_pool = memory_pool_manager_get_orphan_pool(&this->memory_pool_mannager);
+        per_cpu_cache[cpu_number].memory_pool = memory_pool_manager_get_orphan_pool(&this->memory_pool_manager);
         if(per_cpu_cache[cpu_number].memory_pool == NULL){ //正常情况不会为null  
             per_cpu_cache[cpu_number].memory_pool = memory_pool;
             spin_unlock(&per_cpu_cache[cpu_number].buffer_lock);
@@ -81,7 +81,7 @@ static inline void* per_cpu_cache_alloc(struct memory_pool_manager_with_per_cpu_
 
 static inline void per_cpu_buffer_free(struct memory_pool *mempool,void* address)
 {
-    memory_pool_mannager_free(mempool,address);
+    memory_pool_manager_free(mempool,address);
 }
 
 static inline void per_cpu_buffer_delete(struct memory_pool_manager_with_per_cpu_cache* this)
@@ -90,7 +90,7 @@ static inline void per_cpu_buffer_delete(struct memory_pool_manager_with_per_cpu
     for(int j = 0;j<this->cpu_number;j++){ //先清空缓存
         memory_pool_destroy(per_cpu_buffer[j].memory_pool,0);
     }
-    memory_pool_mannager_clean(&this->memory_pool_mannager,0); 
+    memory_pool_manager_clean(&this->memory_pool_manager,0); 
 }
 
 #endif

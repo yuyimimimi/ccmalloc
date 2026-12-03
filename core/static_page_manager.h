@@ -11,7 +11,7 @@ struct static_page_manager
     size_t alloc_size;
     void* start_address;
     void* end_address;
-    void* end_liminit;
+    void* end_limit;
     spinlock_t lock;
     struct empy_page_head_node *empty_list;
     memory_mmap_fn page_mmap_fn;
@@ -34,7 +34,7 @@ static int static_page_manager_init(
 {
     page_manager->start_address = start_address;
     page_manager->end_address   = start_address;
-    page_manager->end_liminit   = end_address;
+    page_manager->end_limit   = end_address;
     page_manager->alloc_size    = alloc_size;
     page_manager->page_mmap_fn = page_mmap_fn;
     page_manager->page_unmap_fn = page_unmmap_fn;

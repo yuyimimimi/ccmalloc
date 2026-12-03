@@ -39,7 +39,7 @@ struct thread_alloc_state
 
 struct ccmalloc 
 {
-    void* page_memory_map_sart_address;      //页表映射起始地址,此处为用于内部页分配的起始基地址
+    void* page_memory_map_start_address;      //页表映射起始地址,此处为用于内部页分配的起始基地址
     int cpu_core_number;                     //系统活跃cpu核心数量
 
     struct bitmap_memory_pool_manager_with_per_cpu_cache* big_cache_start;
@@ -50,13 +50,13 @@ struct ccmalloc
     
     size_t small_size;                       //小于该数值的为小对象
     size_t big_size;                         //大于该数值的为大对象
-    void (*out_put_log)(char *data,...);
+    void (*output_log)(char *data,...);
     struct ccmalloc_config *config;
     memory_mmap_fn   mmap_fn;
     memory_unmmap_fn unmap_fn;     
     size_t page_barks;
-    size_t eache_apge_field_size;            //每一种映射对象所拥有的地址空间大小    
-    void* big_page_memory_map_sart_address;  //大页分配起始地址
+    size_t each_page_field_size;            //每一种映射对象所拥有的地址空间大小    
+    void* big_page_memory_map_start_address;  //大页分配起始地址
     int Pre_allocation_times;
     struct buddy_system buddy;
 };
@@ -69,7 +69,7 @@ void  thread_alloc_state_init(struct thread_alloc_state*this, struct ccmalloc * 
     this->big_cache_start = ccmalloc->big_cache_start;
     this->small_cache_each_size = ccmalloc->small_cache_each_size;
     this->small_cache_start = ccmalloc->small_cache_start;
-    this->ccmalloc_small_page_mmap_start_address = ccmalloc->page_memory_map_sart_address;
+    this->ccmalloc_small_page_mmap_start_address = ccmalloc->page_memory_map_start_address;
 }
 
 
@@ -77,10 +77,10 @@ void  thread_alloc_state_init(struct thread_alloc_state*this, struct ccmalloc * 
 
  
 
-static inline struct static_page_manager* __ccmallo_get_page_managers(struct ccmalloc* ccmalloc){
+static inline struct static_page_manager* __ccmalloc_get_page_managers(struct ccmalloc* ccmalloc){
     return (struct static_page_manager*)((char*)ccmalloc + sizeof(struct ccmalloc));
 }
-static inline struct static_page_manager* __ccmallo_get_page_managers_address(struct ccmalloc* ccmalloc,int number){
+static inline struct static_page_manager* __ccmalloc_get_page_managers_address(struct ccmalloc* ccmalloc,int number){
     struct static_page_manager* head = (struct static_page_manager*)((char*)ccmalloc + sizeof(struct ccmalloc));
     return &head[number];
 }
@@ -120,21 +120,21 @@ static inline size_t __ccmalloc_init_need_memory(int cpunumber)
 static int __ccmalloc_page_manager_init(struct ccmalloc* this,struct static_page_manager* page_managers)
 {
 
-    void* alloc_address = this->page_memory_map_sart_address;
+    void* alloc_address = this->page_memory_map_start_address;
 
     for(int i =0;i< this->page_barks ; i++)
     {
         static_page_manager_init(
                                     alloc_address,
-                                    (void*)((char*)alloc_address +  this->eache_apge_field_size),
+                                    (void*)((char*)alloc_address +  this->each_page_field_size),
                                     mmap_page_array_get_value_by_index(i),
                                     &page_managers[i],
                                     this->mmap_fn,this->unmap_fn
                                 );
-        alloc_address = (char*)alloc_address + this->eache_apge_field_size;
+        alloc_address = (char*)alloc_address + this->each_page_field_size;
     }
-    this->big_page_memory_map_sart_address = alloc_address;
-    this->out_put_log("big page alloc address:%08x%08x\n", (uint64_t)this->big_page_memory_map_sart_address >> 32,this->big_page_memory_map_sart_address);
+    this->big_page_memory_map_start_address = alloc_address;
+    this->output_log("big page alloc address:%08x%08x\n", (uint64_t)this->big_page_memory_map_start_address >> 32,this->big_page_memory_map_start_address);
     return 0;
 }
 
@@ -142,10 +142,10 @@ static int __ccmalloc_page_manager_init(struct ccmalloc* this,struct static_page
 
 
 static inline struct static_page_manager* __ccmalloc_get_mmap_struct(struct ccmalloc *this,size_t size){
-    struct static_page_manager* page_manager = __ccmallo_get_page_managers(this);
+    struct static_page_manager* page_manager = __ccmalloc_get_page_managers(this);
     int number = mmap_page_array_get_index_by_value(size);
     if(number == -1){
-        this->out_put_log("no this size:%d\n",(int)size);
+        this->output_log("no this size:%d\n",(int)size);
         while (1);
     }
     return &page_manager[number];
@@ -174,20 +174,20 @@ static int __ccmalloc_small_types_init(struct ccmalloc * ccmalloc)
     for ( int i = 0; i < small_sizes_array_get_array_length(); i++)
     {
         
-        page_manager = __ccmalloc_get_mmap_struct(ccmalloc,small_size_expend_array_array[i]);
+        page_manager = __ccmalloc_get_mmap_struct(ccmalloc,small_size_expand_array_array[i]);
         if(page_manager == NULL){
-            ccmalloc->out_put_log(" can not find this size:%\n",small_size_expend_array_array[i]);
+            ccmalloc->output_log(" can not find this size:%\n",small_size_expand_array_array[i]);
             while (1);
         }
         flag = per_cpu_cache_init(small_sizes_array_get_value_by_index(i),
-                                  small_size_expend_array_array[i],
+                                  small_size_expand_array_array[i],
                                   ccmalloc->cpu_core_number,
                                   __get_small_type_per_cpu_cache_address(ccmalloc,i),
                                   page_manager,ccmalloc->mmap_fn,ccmalloc->unmap_fn,
                                   ccmalloc->Pre_allocation_times
                             );
         if(flag < 0){
-            ccmalloc->out_put_log("can not mmap this size:%d\n",(int)small_size_expend_array_array[i]);
+            ccmalloc->output_log("can not mmap this size:%d\n",(int)small_size_expand_array_array[i]);
             while(1);
         }
     }
@@ -202,13 +202,13 @@ static int __ccmalloc_big_types_init(struct ccmalloc * ccmalloc)
 
     for(int i=0;i<big_sizes_array_get_array_length();i++)
     {
-        page_manager = __ccmalloc_get_mmap_struct(ccmalloc,big_size_expend_array_array[i]);
+        page_manager = __ccmalloc_get_mmap_struct(ccmalloc,big_size_expand_array_array[i]);
         if(page_manager == NULL){
-            ccmalloc->out_put_log(" can not find this size:%d\n",(int)small_size_expend_array_array[i]);
+            ccmalloc->output_log(" can not find this size:%d\n",(int)small_size_expand_array_array[i]);
             while (1);
         }
         flag = bitmap_per_cpu_cache_init(big_sizes_array_get_value_by_index(i),
-                                        big_size_expend_array_array[i],
+                                        big_size_expand_array_array[i],
                                         ccmalloc->cpu_core_number,
                                         __get_big_type_per_cpu_cache_address(ccmalloc,i),
                                         page_manager,ccmalloc->mmap_fn,ccmalloc->unmap_fn,
@@ -216,7 +216,7 @@ static int __ccmalloc_big_types_init(struct ccmalloc * ccmalloc)
                                         );
                     
         if(flag < 0){
-            ccmalloc->out_put_log("can not mmap this size:%d\n",(int)small_size_expend_array_array[i]);
+            ccmalloc->output_log("can not mmap this size:%d\n",(int)small_size_expand_array_array[i]);
             while(1);
         }
     }
@@ -226,29 +226,29 @@ static int __ccmalloc_big_types_init(struct ccmalloc * ccmalloc)
 static struct ccmalloc *ccmalloc_init(struct ccmalloc_config *config)
 {
     //分配内存
-    size_t size = __ccmalloc_init_need_memory(nr_cpu_ids);                   //    config->out_put_log("init haper need memory size:%db,%dkb\n",size,size/1024);
-    size = align_up(size,4096);                                              // config->out_put_log("init haper mmap size:%db,%dkb\n",size,size/1024); //多预留8kb
+    size_t size = __ccmalloc_init_need_memory(nr_cpu_ids);                   //    config->output_log("init haper need memory size:%db,%dkb\n",size,size/1024);
+    size = align_up(size,4096);                                              // config->output_log("init haper mmap size:%db,%dkb\n",size,size/1024); //多预留8kb
     struct ccmalloc* ccmalloc =config->mmap_fn(size,page_map_start_address);
     if(ccmalloc == NULL) return NULL;
    
     //初步填充结构体
     ccmalloc->small_size = config->small_size_set;
     ccmalloc->big_size   = config->big_size_set;
-    ccmalloc->page_memory_map_sart_address = (uint64_t)page_map_start_address + size;
+    ccmalloc->page_memory_map_start_address = (uint64_t)page_map_start_address + size;
     ccmalloc->cpu_core_number  = nr_cpu_ids;     
-    ccmalloc->out_put_log = config->out_put_log;
+    ccmalloc->output_log = config->output_log;
     ccmalloc->mmap_fn   = config->mmap_fn;
     ccmalloc->unmap_fn  = config->unmap_fn;
 
-    ccmalloc->out_put_log("system has %d core\n",ccmalloc->cpu_core_number);
+    ccmalloc->output_log("system has %d core\n",ccmalloc->cpu_core_number);
 
     //开始初始化初始的页管理器
-    ccmalloc->eache_apge_field_size = config->eache_apge_field_size;    
+    ccmalloc->each_page_field_size = config->each_page_field_size;    
     ccmalloc->page_barks = mmap_page_array_get_array_length();
-    struct static_page_manager* paget_managers = __ccmallo_get_page_managers(ccmalloc); 
-    int flag = __ccmalloc_page_manager_init(ccmalloc,paget_managers);
+    struct static_page_manager* page_managers = __ccmalloc_get_page_managers(ccmalloc); 
+    int flag = __ccmalloc_page_manager_init(ccmalloc,page_managers);
     if(flag < 0){
-        ccmalloc->out_put_log("can not init page mmap\n");
+        ccmalloc->output_log("can not init page mmap\n");
         while (1);
     }
 
@@ -256,7 +256,7 @@ static struct ccmalloc *ccmalloc_init(struct ccmalloc_config *config)
     ccmalloc->Pre_allocation_times = config->Pre_allocation_times;
     flag = __ccmalloc_small_types_init(ccmalloc);
     if(flag < 0){
-        ccmalloc->out_put_log("can not init small size allocer\n");
+        ccmalloc->output_log("can not init small size allocer\n");
         while (1);
     }
     ccmalloc->small_cache_start = __get_small_type_per_cpu_cache_address(ccmalloc,0);
@@ -265,13 +265,13 @@ static struct ccmalloc *ccmalloc_init(struct ccmalloc_config *config)
 
     flag = __ccmalloc_big_types_init(ccmalloc);
     if(flag < 0){
-        ccmalloc->out_put_log("can not init small size allocer\n");
+        ccmalloc->output_log("can not init small size allocer\n");
         while (1);
     }
     ccmalloc->big_cache_start = __get_big_type_per_cpu_cache_address(ccmalloc,0);
     ccmalloc->big_cache_each_size = bitmap_memory_pool_manager_get_size(ccmalloc->cpu_core_number);
     size_t used_size = (size_t)__get_big_type_per_cpu_cache_address(ccmalloc,big_sizes_array_get_array_length()) - (size_t)ccmalloc;
-    ccmalloc->out_put_log("ccmalloc init used %d/%d b memory for init\n",used_size,size);
+    ccmalloc->output_log("ccmalloc init used %d/%d b memory for init\n",used_size,size);
 
     struct single_memory_area area;    
     // 初始化 256GB 逻辑空间
@@ -326,8 +326,8 @@ static inline void* __ccmalloc_get_mmap_memory_block_head(struct thread_alloc_st
 {
     void* start_address = this->ccmalloc_small_page_mmap_start_address;
     
-    size_t number = ((size_t)address - (size_t)start_address) / _eache_apge_field_size_; //获取当前内存属于第几个bark
-    struct static_page_manager* page_manager = __ccmallo_get_page_managers_address((struct ccmalloc *)page_map_start_address, number);
+    size_t number = ((size_t)address - (size_t)start_address) / _each_page_field_size_; //获取当前内存属于第几个bark
+    struct static_page_manager* page_manager = __ccmalloc_get_page_managers_address((struct ccmalloc *)page_map_start_address, number);
 
     size_t offset = ((size_t)address - (size_t)page_manager->start_address) % page_manager->alloc_size;
     void* head_address = (char*)address - offset;
@@ -343,15 +343,15 @@ static inline void ccmalloc_free(struct ccmalloc * ccmalloc,struct thread_alloc_
         void *mempool = __ccmalloc_get_mmap_memory_block_head(this,address);
         #if free_check == 1
         if(mempool == NULL){
-            this->out_put_log("this address is not useful\n");
+            this->output_log("this address is not useful\n");
             while (1){}
         }
         #endif
         if(bitmap_memory_pool_check_useful(mempool)){
-            bitmap_memory_pool_mannager_free(mempool,address);
+            bitmap_memory_pool_manager_free(mempool,address);
         }
         else if(memory_pool_check_useful(mempool)){
-            memory_pool_mannager_free(mempool,address);
+            memory_pool_manager_free(mempool,address);
         }        
     }
     else 
@@ -374,7 +374,7 @@ static inline int ccmalloc_try_reclaim(struct ccmalloc* ccmalloc, int release_ti
         struct memory_pool_manager_with_per_cpu_cache* m =
             (struct memory_pool_manager_with_per_cpu_cache*)
             ((char*)ccmalloc->small_cache_start + (size_t)i * ccmalloc->small_cache_each_size);
-        total += memory_pool_manager_try_release_cashe(&m->memory_pool_mannager, release_times, retry_times);
+        total += memory_pool_manager_try_release_cache(&m->memory_pool_manager, release_times, retry_times);
     }
 
     for (int i = 0; i < big_sizes_array_get_array_length(); i++)
@@ -382,7 +382,7 @@ static inline int ccmalloc_try_reclaim(struct ccmalloc* ccmalloc, int release_ti
         struct bitmap_memory_pool_manager_with_per_cpu_cache* m =
             (struct bitmap_memory_pool_manager_with_per_cpu_cache*)
             ((char*)ccmalloc->big_cache_start + (size_t)i * ccmalloc->big_cache_each_size);
-        total += bitmap_memory_pool_manager_try_release_cashe(&m->memory_pool_mannager, release_times, retry_times);
+        total += bitmap_memory_pool_manager_try_release_cache(&m->memory_pool_manager, release_times, retry_times);
     }
 
     return total;

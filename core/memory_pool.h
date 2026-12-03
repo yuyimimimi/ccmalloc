@@ -18,9 +18,9 @@ struct memory_pool
 	uint32_t magic;
 	void* mmap_struct;
 	spinlock_t operation_lock;
-	spinlock_t recyle_list_lock;
+	spinlock_t recycle_list_lock;
 	struct __memory_block* empty_list;
-	struct __memory_block* recyle_list;
+	struct __memory_block* recycle_list;
 	int flag;           //备用标识
 	size_t block_count;
 	size_t this_size;
@@ -38,10 +38,10 @@ static inline void __memory_pool_format(struct memory_pool* memory_pool, int siz
 	memory_pool->flag = 0;
 	memory_pool->next = NULL;
 	memory_pool->prev = NULL;
-	spin_lock_init(&memory_pool->recyle_list_lock);
+	spin_lock_init(&memory_pool->recycle_list_lock);
 	spin_lock_init(&memory_pool->operation_lock);	
 	memory_pool->empty_list = NULL;
-	memory_pool->recyle_list = NULL;
+	memory_pool->recycle_list = NULL;
 	memory_pool->block_count = size;
 
 	struct __memory_block* blocks = (struct __memory_block_head*)((char*)memory_pool + sizeof(struct memory_pool) + (block_size)*(size - 1));	
@@ -94,10 +94,10 @@ static inline int memory_pool_free(struct memory_pool* memory_pool,void* address
 	#endif
 	
 	struct __memory_block* block = address;
-	spin_lock(&memory_pool->recyle_list_lock);
-	block->next = memory_pool->recyle_list;
-	memory_pool->recyle_list = block;
-	spin_unlock(&memory_pool->recyle_list_lock);
+	spin_lock(&memory_pool->recycle_list_lock);
+	block->next = memory_pool->recycle_list;
+	memory_pool->recycle_list = block;
+	spin_unlock(&memory_pool->recycle_list_lock);
 	return 0;
 }
 
@@ -107,14 +107,14 @@ static inline int memory_pool_is_full(struct memory_pool* memory_pool)
 	if(memory_pool->empty_list != NULL){	
 		return 0;
 	}
-	spin_lock(&memory_pool->recyle_list_lock);
-	if(memory_pool->recyle_list != NULL){
-		memory_pool->empty_list = memory_pool->recyle_list;
-		memory_pool->recyle_list = NULL;
-		spin_unlock(&memory_pool->recyle_list_lock);
+	spin_lock(&memory_pool->recycle_list_lock);
+	if(memory_pool->recycle_list != NULL){
+		memory_pool->empty_list = memory_pool->recycle_list;
+		memory_pool->recycle_list = NULL;
+		spin_unlock(&memory_pool->recycle_list_lock);
 		return 0;
 	}
-	spin_unlock(&memory_pool->recyle_list_lock);
+	spin_unlock(&memory_pool->recycle_list_lock);
 	return 1;		
 }
 
@@ -127,7 +127,7 @@ static inline int memory_pool_is_empty(struct memory_pool* memory_pool) //必须
 		count++;
 		next = *(void**)next;
 	}
-	next = memory_pool->recyle_list;
+	next = memory_pool->recycle_list;
 	while (next != NULL){
 		count++;
 		next = *(void**)next;

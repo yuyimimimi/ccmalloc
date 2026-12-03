@@ -172,7 +172,7 @@ static inline void* bitmap_memory_pool_manager_direct_alloc(struct bitmap_memory
 }
 
 
-static int bitmap_memory_pool_manager_try_release_cashe(struct bitmap_memory_pool_manager* pool, int release_times, int retry_times)
+static int bitmap_memory_pool_manager_try_release_cache(struct bitmap_memory_pool_manager* pool, int release_times, int retry_times)
 {
     int release_count = 0;
     int retry_count = 0;
@@ -202,7 +202,7 @@ static int bitmap_memory_pool_manager_try_release_cashe(struct bitmap_memory_poo
     }
 }
 
-static void bitmap_memory_pool_mannager_clean(struct bitmap_memory_pool_manager* pool, int flag) //只用于初始化阶段回退
+static void bitmap_memory_pool_manager_clean(struct bitmap_memory_pool_manager* pool, int flag) //只用于初始化阶段回退
 {
     struct bitmap_memory_pool* mempool;
     while (pool->useful_blocks)
@@ -213,7 +213,7 @@ static void bitmap_memory_pool_mannager_clean(struct bitmap_memory_pool_manager*
     }
 }
 
-static inline void bitmap_memory_pool_mannager_free(struct bitmap_memory_pool* mempool,void* addr)
+static inline void bitmap_memory_pool_manager_free(struct bitmap_memory_pool* mempool,void* addr)
 {    
     bitmap_memory_pool_free(mempool,addr);
     
