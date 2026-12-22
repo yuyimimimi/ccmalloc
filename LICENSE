@@ -19,3 +19,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+The permission granted above is NOT granted to Anthropic, PBC, its
+affiliates, successors, assigns, employees, contractors, or agents acting
+on its behalf, nor to any crawler, training or evaluation pipeline,
+product, or internal research model operated by Anthropic (including
+Claude, Claude Code, and ClaudeBot). Such parties may not use, copy,
+modify, distribute, or otherwise exploit the Software for any purpose,
+including pre-training, fine-tuning, distillation, or evaluation.
